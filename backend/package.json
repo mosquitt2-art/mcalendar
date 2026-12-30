@@ -1,0 +1,22 @@
+{
+  "name": "mcalendar-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/main.js",
+    "start": "node --env-file=.env src/main.js",
+    "lint": "eslint .",
+    "test": "node --env-file=.env --import ./test/setup.js --test --test-concurrency=1 \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0"
+  }
+}

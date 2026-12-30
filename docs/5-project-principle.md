@@ -1,6 +1,6 @@
 # MCalendar 프로젝트 구조 설계 원칙
 
-**현재 버전: 0.10** (2026-12-30)
+**현재 버전: 0.11** (2026-12-30)
 **기준 문서:** [도메인 정의서](1-domain-definition.md) v0.9, [PRD](2-prd.md) v1.12, [사용자 시나리오](3-user-scenario.md) v0.7, [와이어프레임](4-wireframe.md) v0.6
 
 > 코드를 어디에 두고 무엇을 지켜야 하는지 정한다. 규칙의 내용은 기준 문서의 ID로 참조하며, 다르면 기준 문서가 우선한다. DB 스키마 상세는 [ERD](7-erd.md), API는 [API 명세](../backend/swagger.yaml), 배포 절차는 별도 문서에서 다룬다. 이 문서에서 임의로 정한 내용은 `[가정]` 또는 `RA-xx`, 실행해 확인하지 못한 내용은 `[확인 필요]`, 미결 사항은 `RQ-xx`로 적는다.
@@ -11,6 +11,7 @@
 
 | 버전 | 일자 | 변경 내용 |
 |---|---|---|
+| 0.11 | 2026-12-30 | 설정·DB·서버 시작 테스트의 위치 추가, PostgreSQL 17 연결 확인 반영(BE-02). 예시 데이터 스크립트와 API 테스트 보조 파일의 위치 추가(BE-06, 12). 6.2, 7.1 |
 | 0.10 | 2026-12-30 | 제약 검증 파일 `backend/db/schema-check.sql` 추가(DB-03), 파일 이름 예시를 디렉토리 구조와 일치시킴. N-16, 6.2 |
 | 0.9 | 2026-12-30 | 기준 문서 버전 갱신(도메인 정의서 v0.9, PRD v1.12, 시나리오 v0.7, 와이어프레임 v0.6), PostgreSQL 연결 확인 시점 수정, API 명세(`backend/swagger.yaml`) 작성에 맞춰 오류 응답에 415와 중복일 때의 `fields` 추가, JSON 확인을 로그인 검사 앞에 배치, CORS 허용 메서드 명시. L-04, O-04, 3.1, 6.2, 7.1 |
 | 0.8 | 2026-12-30 | PostgreSQL을 백엔드 호스트에 배치, 만료된 리프레시 토큰 정리. O-07·11, 5.1 |
@@ -336,8 +337,10 @@ backend/
 │        └─ shares.js
 └─ test/
    ├─ setup.js                     시간대 변경, 테스트 DB 확인과 초기화
+   ├─ sample-data.js               비운 개발 DB에 예시 데이터 만들기. 직접 실행
+   ├─ config.test.js, db.test.js, main.test.js   설정, DB 연결, 서버 시작 테스트
    ├─ domain/                      단위 테스트
-   └─ api/                         권한, 노출, 공유 전이 테스트
+   └─ api/                         권한, 노출, 공유 전이 테스트. helper.js는 공통 보조
 ```
 
 예: 일정 수정은 `http/routes/schedules.js` → `application/schedules.js` → `domain/validation.js`로 검사 → `schedule-repository.js`가 소유자 조건으로 저장하는 순서로 처리한다.
@@ -365,7 +368,7 @@ backend/
 
 ### 7.1 기술 선택 가정
 
-2026-12-30에 Windows의 Node.js 26.15.1에서 Express 5.3.0, `pg` 8.23.1, Vite 8.4.6, `react-router` 8.5.5, React 19를 함께 설치해 서버 응답과 화면 빌드가 되는 것을 확인했다. PostgreSQL 17 연결과 배포할 Linux 서버에서의 실행은 아직 확인하지 않았으며, 연결은 백엔드 뼈대를 만들 때([실행 계획](8-plan.md) BE-02), Linux는 배포 전에 확인한다.
+2026-12-30에 Windows의 Node.js 26.15.1에서 Express 5.3.0, `pg` 8.23.1, Vite 8.4.6, `react-router` 8.5.5, React 19를 함께 설치해 서버 응답과 화면 빌드가 되는 것을 확인했다. PostgreSQL 17.12 연결은 같은 날 백엔드 뼈대([실행 계획](8-plan.md) BE-02)에서 확인했다. 배포할 Linux 서버에서의 실행은 아직 확인하지 않았으며 배포 전에 확인한다.
 
 | ID | 선택 | 이유 | 버린 대안 |
 |---|---|---|---|
