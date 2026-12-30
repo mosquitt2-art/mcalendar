@@ -1,5 +1,6 @@
 import express from 'express';
 import { InputError, NotFoundError } from '../domain/errors.js';
+import { apiDocs } from './api-docs.js';
 import { requireLogin } from './auth.js';
 import { toErrorResponse } from './messages.js';
 import { authRoutes, userRoutes } from './routes/account.js';
@@ -38,7 +39,7 @@ function logError(error, status, req) {
     + ` constraint=${error?.constraint}${message}\n${stack}`);
 }
 
-export function createApp({ account, categories, schedules, shares, corsOrigin, secureCookie }) {
+export function createApp({ account, categories, schedules, shares, corsOrigin, secureCookie, showApiDocs }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -64,6 +65,7 @@ export function createApp({ account, categories, schedules, shares, corsOrigin, 
     next();
   });
 
+  if (showApiDocs) app.use('/api-docs', apiDocs());
   app.use('/api/auth', readBody, authRoutes(account, secureCookie));
   // 본문은 로그인 검사 뒤에 읽는다. 깨진 본문보다 401이 먼저다
   app.use('/api', requireLogin(account), readBody);

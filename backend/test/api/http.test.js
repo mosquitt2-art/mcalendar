@@ -109,6 +109,30 @@ test('JSON 객체가 아니거나 너무 큰 본문은 fields 없는 400이다',
   expect(await send(app, 'POST', '/api/categories', { name: '대조' }, { ...auth, 'Content-Type': 'application/json; charset=utf-8' }), 204, undefined);
 });
 
+test('Swagger UI는 개발 환경에서만 열린다', async (t) => {
+  const production = await startApp({ env: { NODE_ENV: 'production' } });
+  t.after(() => production.close());
+  // 화면, 설정, 명세, swagger-ui-dist의 파일
+  for (const [path, text] of [['/api-docs', 'swagger-ui'], ['/api-docs/swagger-initializer.js', '/api-docs/swagger.yaml'],
+    ['/api-docs/swagger.yaml', 'openapi: 3.0.3'], ['/api-docs/swagger-ui-bundle.js', 'SwaggerUIBundle']]) {
+    const { status, body } = await app.fetch(path);
+    assert.deepEqual([path, status, String(body).includes(text)], [path, 200, true]);
+    expect(await production.fetch(path), 404, ERR.notFound);
+  }
+});
+
+test('Swagger UI는 본문 없는 변경 요청에만 {}를 넣는다', async () => {
+  const { body } = await app.fetch('/api-docs/swagger-initializer.js');
+  let options;
+  new Function('window', 'SwaggerUIBundle', body)({}, (value) => { options = value; });
+  const send = (request) => options.requestInterceptor({ headers: {}, ...request });
+  const json = { 'Content-Type': 'application/json' };
+  assert.deepEqual(send({ url: '/api-docs/swagger.yaml' }), { url: '/api-docs/swagger.yaml', headers: {} });
+  assert.deepEqual(send({ method: 'GET' }), { method: 'GET', headers: {} });
+  assert.deepEqual(send({ method: 'DELETE' }), { method: 'DELETE', headers: json, body: '{}' });
+  assert.deepEqual(send({ method: 'POST', body: '{"a":1}' }), { method: 'POST', headers: {}, body: '{"a":1}' });
+});
+
 test('500 응답에는 내부 내용이 없다', async (t) => {
   await blockSignup(t, app);
   expect(await signup(person), 500, ERR.internal);

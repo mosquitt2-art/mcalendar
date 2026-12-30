@@ -30,6 +30,7 @@ export function buildApp({ config, db, now }) {
     shares: shareUseCases({ shares, users, now }),
     corsOrigin: config.corsOrigin,
     secureCookie: config.nodeEnv === 'production',
+    showApiDocs: config.nodeEnv === 'development',
   });
 }
 
