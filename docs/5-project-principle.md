@@ -1,6 +1,6 @@
 # MCalendar 프로젝트 구조 설계 원칙
 
-**현재 버전: 0.9** (2026-12-30)
+**현재 버전: 0.10** (2026-12-30)
 **기준 문서:** [도메인 정의서](1-domain-definition.md) v0.9, [PRD](2-prd.md) v1.12, [사용자 시나리오](3-user-scenario.md) v0.7, [와이어프레임](4-wireframe.md) v0.6
 
 > 코드를 어디에 두고 무엇을 지켜야 하는지 정한다. 규칙의 내용은 기준 문서의 ID로 참조하며, 다르면 기준 문서가 우선한다. DB 스키마 상세는 [ERD](7-erd.md), API는 [API 명세](../backend/swagger.yaml), 배포 절차는 별도 문서에서 다룬다. 이 문서에서 임의로 정한 내용은 `[가정]` 또는 `RA-xx`, 실행해 확인하지 못한 내용은 `[확인 필요]`, 미결 사항은 `RQ-xx`로 적는다.
@@ -11,6 +11,7 @@
 
 | 버전 | 일자 | 변경 내용 |
 |---|---|---|
+| 0.10 | 2026-12-30 | 제약 검증 파일 `backend/db/schema-check.sql` 추가(DB-03), 파일 이름 예시를 디렉토리 구조와 일치시킴. N-16, 6.2 |
 | 0.9 | 2026-12-30 | 기준 문서 버전 갱신(도메인 정의서 v0.9, PRD v1.12, 시나리오 v0.7, 와이어프레임 v0.6), PostgreSQL 연결 확인 시점 수정, API 명세(`backend/swagger.yaml`) 작성에 맞춰 오류 응답에 415와 중복일 때의 `fields` 추가, JSON 확인을 로그인 검사 앞에 배치, CORS 허용 메서드 명시. L-04, O-04, 3.1, 6.2, 7.1 |
 | 0.8 | 2026-12-30 | PostgreSQL을 백엔드 호스트에 배치, 만료된 리프레시 토큰 정리. O-07·11, 5.1 |
 | 0.7 | 2026-12-30 | 토큰 유효 기간을 환경 변수로 분리. T-02, O-03·11, 5.1 |
@@ -116,7 +117,7 @@ flowchart LR
 | N-13 | DB 테이블, 열 | snake_case, 테이블은 복수형 | `schedules.start_date` |
 | N-14 | JavaScript, JSON | camelCase. DB 결과의 이름 변환은 `postgres/db.js` 한 곳에서만 한다 | `startDate` |
 | N-15 | 상태·유형 값 | DB, JSON, 코드에서 같은 소문자 snake_case 문자열을 쓴다. 한국어 이름은 화면의 `labels.js`에만 둔다 | `not_started` |
-| N-16 | 파일 | React 컴포넌트는 PascalCase `.jsx`, 훅은 `use`로 시작하는 camelCase, 나머지는 kebab-case `.js` | `SharePage.jsx`, `display-name.js` |
+| N-16 | 파일 | React 컴포넌트는 PascalCase `.jsx`, 훅은 `use`로 시작하는 camelCase, 나머지는 kebab-case `.js` | `SharesPage.jsx`, `display-name.js` |
 | N-17 | API 경로 | `/api/` 뒤에 복수 명사. 인증(가입, 로그인, 갱신, 로그아웃)만 `/api/auth/` 아래에 둔다 | `/api/schedules` |
 
 ### 3.3 도메인 용어 대응표
@@ -294,7 +295,8 @@ backend/
 ├─ .env.example                    환경 변수 이름 (5.1)
 ├─ swagger.yaml                    API 명세 (OpenAPI 3.0.3)
 ├─ db/
-│  └─ schema.sql                   테이블, 제약, 인덱스
+│  ├─ schema.sql                   테이블, 제약, 인덱스
+│  └─ schema-check.sql             제약 검증, 데이터를 남기지 않음
 ├─ src/
 │  ├─ main.js                      조립: 저장소와 유스케이스 연결, 서버 시작
 │  ├─ domain/                      업무 규칙 (순수 함수)

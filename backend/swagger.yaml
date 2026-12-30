@@ -1,27 +1,28 @@
 # MCalendar REST API 명세 (OpenAPI 3.0.3)
 #
-# 현재 버전: 0.1.0 (2026-12-30)
+# 현재 버전: 0.1.1 (2026-12-30)
 #
 # 기준 문서 (docs/)
 #   1-domain-definition.md  v0.9
 #   2-prd.md                v1.12
 #   3-user-scenario.md      v0.7
 #   4-wireframe.md          v0.6
-#   5-project-principle.md  v0.9
-#   6-arch-diagram.md       v0.3
-#   7-erd.md                v0.3
-#   8-plan.md               v0.1
+#   5-project-principle.md  v0.10
+#   6-arch-diagram.md       v0.4
+#   7-erd.md                v0.4
+#   8-plan.md               v0.2
 # 기준 문서와 다르면 기준 문서가 우선한다. 기준 문서에 없는 선택에는 [가정]을 붙인다.
 #
 # 버전 변경 이력 (내용을 바꾸면 맨 위에 한 줄을 추가하고 info.version도 맞춘다)
 #   버전  | 일자       | 변경 내용
+#   0.1.1 | 2026-12-30 | 기준 문서 버전 갱신. API 변경 없음
 #   0.1.0 | 2026-12-30 | 최초 작성
 
 openapi: 3.0.3
 
 info:
   title: MCalendar API
-  version: 0.1.0
+  version: 0.1.1
   description: |
     카테고리별 일정 관리와 요청·승인 방식의 일정 공유 API. `FR`, `BR`, `A`, `W`, `L`, `N`, `O`는 `docs/` 문서의 항목이다.
 
