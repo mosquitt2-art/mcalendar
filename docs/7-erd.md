@@ -1,14 +1,15 @@
 # MCalendar ERD
 
-**현재 버전: 0.2** (2026-12-30)
-**기준 문서:** [도메인 정의서](1-domain-definition.md) v0.8, [PRD](2-prd.md) v1.11, [프로젝트 구조 설계 원칙](5-project-principle.md) v0.8
+**현재 버전: 0.3** (2026-12-30)
+**기준 문서:** [도메인 정의서](1-domain-definition.md) v0.9, [PRD](2-prd.md) v1.12, [프로젝트 구조 설계 원칙](5-project-principle.md) v0.9
 
-> `backend/db/schema.sql`을 작성하기 위한 문서다. 규칙의 내용은 기준 문서의 ID로 참조하며, 다르면 기준 문서가 우선한다. 기준 문서에 없는 선택에는 `[가정]`을 붙이고, 미결 사항은 `EQ-xx`로 적는다. 2장의 표와 3장의 SQL은 2026-12-30에 PostgreSQL 17.5 엔진(PGlite)에서 오류 없이 적용되고, 제약이 의도대로 허용·거부하는 것을 확인했다. 실제 서버에 설치한 PostgreSQL 17에서는 아직 실행하지 않았다.
+> 테이블 구조의 기준 문서다. 이 문서로 만든 DDL은 [schema.sql](schema.sql)이며, 실행 계획 DB-02에서 `backend/db/schema.sql`로 옮긴다. 둘이 다르면 이 문서가 우선한다. 규칙의 내용은 기준 문서의 ID로 참조하며, 다르면 기준 문서가 우선한다. 기준 문서에 없는 선택에는 `[가정]`을 붙이고, 미결 사항은 `EQ-xx`로 적는다. 2장의 표와 3장의 SQL은 2026-12-30에 PostgreSQL 17.5 엔진(PGlite)에서 오류 없이 적용되고, 제약이 의도대로 허용·거부하는 것을 확인했다. 실제 서버에 설치한 PostgreSQL 17에서는 아직 실행하지 않았다.
 
 ## 버전 변경 이력
 
 | 버전 | 일자 | 변경 내용 |
 |---|---|---|
+| 0.3 | 2026-12-30 | 기준 문서 버전 갱신(도메인 정의서 v0.9, PRD v1.12, 구조 설계 원칙 v0.9), `schema.sql`의 현재 위치와 요청 일시·생년월일 설명 수정. 테이블과 제약 변경 없음 |
 | 0.2 | 2026-12-30 | 미결 사항(EQ-01·02) 확정. 테이블과 제약은 바뀌지 않음 |
 | 0.1 | 2026-12-30 | 최초 작성 |
 
@@ -133,7 +134,7 @@ erDiagram
 | `subscriber_id` | integer | 불가 | 없음 | FK → `users`. 요청한 A |
 | `owner_id` | integer | 불가 | 없음 | FK → `users`. 요청받은 B |
 | `message` | text | 불가 | 없음 | 1~200자. BR-09, A-11 |
-| `requested_at` | timestamptz | 불가 | `now()` | 보낸 요청의 정렬 기준. FR-18, N-03 |
+| `requested_at` | timestamptz | 불가 | `now()` | 받은 요청과 보낸 요청의 정렬 기준. FR-18, N-03 |
 | `status` | text | 불가 | `'requested'` | `requested`, `active`, `rejected`, `canceled`, `stopped`, `unsubscribed`. 5.2 |
 
 ### share_categories (공유 카테고리)
@@ -288,7 +289,7 @@ ALTER TABLE share_categories
 | 공유 카테고리는 '공유중'일 때만 변경 (BR-21) | 트랜잭션 처음에 소유자와 `status = 'active'` 조건으로 `shares` 행을 `SELECT ... FOR UPDATE`로 잠근 뒤 교체한다. 없으면 진행하지 않는다 |
 | 끝난 공유의 일정은 보이지 않음 (5.2) | `share_categories`의 행을 지우지 않고, 조회 조건에서 `status = 'active'`를 확인한다(L-05) |
 | 반복 한 회차의 길이 (A-16) | `domain/validation.js` |
-| 앞뒤 공백 제거 (N-11), 시각 00:00~23:59, 생년월일이 오늘 이전, 비밀번호 8자 이상 | `domain/validation.js`. PostgreSQL의 `time`은 `24:00`도 받으므로 입력에서 막는다 |
+| 앞뒤 공백 제거 (N-11), 시각 00:00~23:59, 생년월일은 어제까지, 비밀번호 8자 이상 | `domain/validation.js`. PostgreSQL의 `time`은 `24:00`도 받으므로 입력에서 막는다 |
 | 만료된 리프레시 토큰 정리 (O-11) | 로그인할 때 그 사용자의 만료된 행을 지운다 |
 
 ## 5. 미결 사항
