@@ -1,6 +1,6 @@
 # MCalendar 프로젝트 구조 설계 원칙
 
-**현재 버전: 0.13** (2026-12-30)
+**현재 버전: 0.14** (2026-12-31)
 **기준 문서:** [도메인 정의서](1-domain-definition.md) v0.9, [PRD](2-prd.md) v1.12, [사용자 시나리오](3-user-scenario.md) v0.7, [와이어프레임](4-wireframe.md) v0.6
 
 > 코드를 어디에 두고 무엇을 지켜야 하는지 정한다. 규칙의 내용은 기준 문서의 ID로 참조하며, 다르면 기준 문서가 우선한다. DB 스키마 상세는 [ERD](7-erd.md), API는 [API 명세](../backend/swagger.yaml), 배포 절차는 별도 문서에서 다룬다. 이 문서에서 임의로 정한 내용은 `[가정]` 또는 `RA-xx`, 실행해 확인하지 못한 내용은 `[확인 필요]`, 미결 사항은 `RQ-xx`로 적는다.
@@ -11,6 +11,7 @@
 
 | 버전 | 일자 | 변경 내용 |
 |---|---|---|
+| 0.14 | 2026-12-31 | 상태 확인 API를 로그인 검사의 예외에 추가(사용자 지정), 구현에 맞춰 설명 보완. 2장 계층 표, L-04, L-13, N-01, N-17, 3.1, 5.1, 6.2 |
 | 0.13 | 2026-12-30 | curl 시나리오 테스트의 위치 추가(사용자 지정). 6장 |
 | 0.12 | 2026-12-30 | 개발 환경 전용 Swagger UI 추가. 6.2, RA-13 추가 |
 | 0.11 | 2026-12-30 | 설정·DB·서버 시작 테스트의 위치 추가, PostgreSQL 17 연결 확인 반영(BE-02). 예시 데이터 스크립트와 API 테스트 보조 파일의 위치 추가(BE-06, 12). 6.2, 7.1 |
@@ -61,7 +62,7 @@ flowchart LR
 |---|---|---|
 | `domain` | 업무 규칙. 순수 함수와 오류 종류 | `domain` |
 | `application` | 유스케이스. 저장소에서 읽고, `domain`으로 판단하고, 저장한다 | `application`, `domain` |
-| `infrastructure` | PostgreSQL, 비밀번호 해시, 환경 변수 | `infrastructure`, `domain`, 외부 패키지 |
+| `infrastructure` | PostgreSQL, 비밀번호 해시, 토큰, 환경 변수 | `infrastructure`, `domain`, 외부 패키지 |
 | `http` | Express 라우트, 쿠키, 상태 코드, 문구 | `http`, `application`, `domain/errors.js`, `express` |
 | `main.js` | 위 계층을 조립하고 서버를 시작한다 | 모두 |
 
@@ -70,7 +71,7 @@ flowchart LR
 | L-01 | 백엔드는 Clean Architecture의 네 계층(`domain`, `application`, `infrastructure`, `http`)으로 나눈다. import는 위 표에 있는 방향으로만 한다. ESLint `no-restricted-imports`로 검사해 어기면 `npm run lint`가 실패한다 | P-01, P-02 |
 | L-02 | `domain`과 `application`은 Express, `pg`, 환경 변수, 현재 시각을 직접 쓰지 않는다. 저장소, 비밀번호 해시와 토큰 함수, 현재 시각(`now`)은 `main.js`가 인자로 넣어 준다. DI 라이브러리는 쓰지 않는다 | P-02 |
 | L-03 | `frontend`와 `backend`는 독립 프로젝트다. 서로의 파일을 import하지 않고 `/api`의 HTTP와 JSON으로만 연결하며, 한쪽 폴더만 있어도 설치, 검사, 테스트, 실행이 된다. 공용 패키지를 만들지 않는다. 날짜 문자열 계산(`dates.js`)만 양쪽에 따로 두고, 여기에 업무 규칙을 넣지 않는다 | P-02 |
-| L-04 | 로그인 검사는 `http/app.js`에서 `/api` 전체에 한 번 건다. 그 앞에 두는 것은 CORS 처리(사전 요청 `OPTIONS` 응답 포함), JSON 확인(415), 공통 응답 헤더와 가입, 로그인, 토큰 갱신, 로그아웃뿐이다 | P-03 |
+| L-04 | 로그인 검사는 `http/app.js`에서 `/api` 전체에 한 번 건다. 그 앞에 두는 것은 CORS 처리(사전 요청 `OPTIONS` 응답 포함), JSON 확인(415), 공통 응답 헤더, 상태 확인(`GET /api/health`), 가입, 로그인, 토큰 갱신, 로그아웃과 개발 환경의 `/api-docs`뿐이다 | P-03 |
 | L-05 | 일정과 필터용 카테고리를 조회하는 저장소 함수(목록, 캘린더, 상세)는 모두 `postgres/visibility.js`의 조건을 쓴다. 조건은 "내 것이거나, '공유중'인 공유에 포함된 '기본' 아닌 카테고리"이며 SQL에서 거른다. 가져온 뒤 다른 계층이나 화면에서 빼지 않는다 | P-03 |
 | L-06 | 일정과 카테고리를 수정·삭제하는 저장소 함수는 소유자 ID를 반드시 인자로 받고, SQL의 `WHERE`에 `owner_id`로 넣는다. 로그인한 사용자가 누구인지는 검증한 액세스 토큰의 `sub`에서만 얻고, 요청 본문이나 주소로 받은 값을 쓰지 않는다. 볼 수 없거나 고칠 수 없는 대상에는 모두 404로 답한다 | P-03 |
 | L-07 | 요청으로 받은 카테고리 ID가 일정 소유자 또는 승인자 B의 것인지 확인한다. 일정과 카테고리의 소유자 일치는 DB 외래 키로도 막는다 | P-03, P-05 |
@@ -79,7 +80,7 @@ flowchart LR
 | L-10 | 진행 상태와 나이는 저장하지 않고 조회할 때 계산한다 | P-02 |
 | L-11 | 화면에서 `fetch`는 `api.js`에서만 부른다. 저장한 뒤에는 결과를 추측해 고치지 않고 다시 조회한다 | P-02 |
 | L-12 | 서버 상태를 담는 전역 저장소를 쓰지 않는다. W-03과 W-04가 함께 쓰는 사용자·카테고리 선택만 `App.jsx`에 두고, 나머지 상태는 쓰는 화면에 둔다 | P-01 |
-| L-13 | 라우트는 요청에서 값을 꺼내 유스케이스 하나를 부르고 결과를 응답으로 바꾸기만 한다. 라우트에 SQL이나 업무 규칙이 없고, 저장소를 직접 부르지 않는다. 단순 조회도 유스케이스를 거친다 | P-02 |
+| L-13 | 라우트는 요청에서 값을 꺼내 유스케이스 하나를 부르고 결과를 응답으로 바꾸기만 한다. 라우트에 SQL이나 업무 규칙이 없고, 저장소를 직접 부르지 않는다. 단순 조회도 유스케이스를 거친다. 업무 규칙이 없는 상태 확인만 예외로, `main.js`가 넣어 준 DB 연결 확인 함수를 `http/app.js`가 바로 부른다 | P-02 |
 | L-14 | 유스케이스는 클래스나 기능별 파일로 쪼개지 않고, 주제별 파일의 함수로 둔다. 저장소 함수의 이름, 인자, 결과는 `application/ports.js`에 JSDoc으로만 적는다. 구현이 하나뿐이므로 추상 클래스를 만들지 않고, 계층 사이에 모양이 같은 객체를 옮겨 담는 변환기도 두지 않는다 | P-01 |
 
 ## 3. 코드·네이밍 원칙
@@ -88,7 +89,7 @@ flowchart LR
 
 | ID | 원칙 | 근거 |
 |---|---|---|
-| N-01 | 일정 날짜를 `new Date('2027-01-15')`처럼 읽거나 `toISOString()`으로 만들지 않는다. 날짜 계산은 `dates.js`의 함수로만 하고, 그 안에서는 `Date.UTC`와 `getUTC*`만 쓴다 | P-04 |
+| N-01 | 일정 날짜를 `new Date('2027-01-15')`처럼 읽거나 `toISOString()`으로 만들지 않는다. 날짜 계산은 `dates.js`의 함수로만 하고, 그 안에서는 `Date.UTC`와 `getUTC*`만 쓴다. 백엔드는 1000~9999년만 다룬다 `[가정]` | P-04 |
 | N-02 | `postgres/db.js`에서 PostgreSQL `date`는 문자열 그대로, `time`은 `HH:MM`으로 읽도록 지정한다. `pg`는 기본값으로 `date`를 서버 시간대의 `Date`로 바꾸므로 이 설정이 없으면 날짜가 밀린다 | P-04 |
 | N-03 | "오늘"과 "지금"은 `dates.js`에서 `Asia/Seoul`로 구한다. 브라우저나 서버의 시간대를 쓰지 않는다. 요청 일시처럼 실제 시점인 값만 `timestamptz`로 저장한다 | P-04 |
 | N-04 | 종일 여부는 따로 저장하지 않는다. 시작시간과 종료시간이 모두 `null`이면 종일이다 | P-04 |
@@ -101,7 +102,7 @@ flowchart LR
 | N-11 | 글자 수와 첫 글자는 `[...value]`로 센다. `value.length`는 이모지를 둘로 세어 PostgreSQL `char_length`와 달라진다. 제목, 이름, 카테고리 이름, 메시지는 앞뒤 공백을 지운 뒤 검사한다 `[가정]` | P-05 |
 | N-12 | 다른 사용자의 정보와 일정은 보낼 필드를 하나씩 적어 응답한다. `SELECT *` 결과를 그대로 보내지 않는다. 생년월일은 응답에 없고, 로그인 식별자는 A-15의 경우에만 들어간다. 표시 이름은 `domain/display-name.js`에서만 만든다 | P-03 |
 
-오류 응답은 `{ "message": "...", "fields": { "title": "..." } }` 하나로 통일한다. `fields`는 입력 오류와 중복일 때만 넣는다 `[가정]`.
+오류 응답은 `{ "message": "...", "fields": { "title": "..." } }` 하나로 통일한다. `fields`는 입력 오류와 중복일 때만 넣는다 `[가정]`. 상태 확인(`GET /api/health`)만 예외로, 연결하는 데이터베이스마다의 상태를 답하고 하나라도 연결되지 않으면 503이다. 외부 API나 다른 백엔드를 연동하면 그 상태도 더한다.
 
 | 상태 코드 | 쓰는 경우 | 화면 처리 |
 |---|---|---|
@@ -121,7 +122,7 @@ flowchart LR
 | N-14 | JavaScript, JSON | camelCase. DB 결과의 이름 변환은 `postgres/db.js` 한 곳에서만 한다 | `startDate` |
 | N-15 | 상태·유형 값 | DB, JSON, 코드에서 같은 소문자 snake_case 문자열을 쓴다. 한국어 이름은 화면의 `labels.js`에만 둔다 | `not_started` |
 | N-16 | 파일 | React 컴포넌트는 PascalCase `.jsx`, 훅은 `use`로 시작하는 camelCase, 나머지는 kebab-case `.js` | `SharesPage.jsx`, `display-name.js` |
-| N-17 | API 경로 | `/api/` 뒤에 복수 명사. 인증(가입, 로그인, 갱신, 로그아웃)만 `/api/auth/` 아래에 둔다 | `/api/schedules` |
+| N-17 | API 경로 | `/api/` 뒤에 복수 명사. 인증(가입, 로그인, 갱신, 로그아웃)만 `/api/auth/` 아래에 두고, 상태 확인은 `/api/health`다 | `/api/schedules` |
 
 ### 3.3 도메인 용어 대응표
 
@@ -195,7 +196,7 @@ N-18: 아래 용어는 표의 식별자만 쓴다. `event`, `todo`, `calendarIte
 
 | 이름 | 용도 | 개발 | 운영 |
 |---|---|---|---|
-| `NODE_ENV` | `production`이면 쿠키에 `Secure`를 붙인다 | `development` | `production` |
+| `NODE_ENV` | `development`와 `production`만 쓸 수 있다. `production`이면 쿠키에 `Secure`를 붙이고, `development`이면 Swagger UI를 연다(RA-13) | `development` | `production` |
 | `PORT` | Express가 받는 포트 | `3000` | `3000` |
 | `DATABASE_URL` | PostgreSQL 접속 정보(비밀값) | `postgres://사용자:비밀번호@localhost:5432/mcalendar` | 개발과 같은 형식. 같은 호스트이므로 `localhost`, 비밀번호는 운영용으로 따로 만든다 |
 | `JWT_PRIVATE_JWK` | 액세스 토큰 서명용 ES256 개인키(비밀값). `kid`를 넣은 JWK를 한 줄로 쓰고 작은따옴표로 감싼다. 검증용 공개키는 여기서 얻는다 | 개발용으로 만든 키 | 운영용으로 따로 만든 키 |
@@ -323,14 +324,14 @@ backend/
 │  │  ├─ password.js               비밀번호 해시와 비교
 │  │  ├─ token.js                  액세스 토큰 서명·검증, 리프레시 토큰 생성·해시
 │  │  └─ postgres/
-│  │     ├─ db.js                  연결, 날짜·시간 형식, 이름 변환, 트랜잭션
+│  │     ├─ db.js                  연결과 상태 확인, 날짜·시간 형식, 이름 변환, 트랜잭션
 │  │     ├─ visibility.js          볼 수 있는 일정·카테고리의 SQL 조건 (L-05)
 │  │     ├─ user-repository.js     사용자, 리프레시 토큰
 │  │     ├─ category-repository.js
 │  │     ├─ schedule-repository.js
 │  │     └─ share-repository.js
 │  └─ http/                        웹 요청과 응답
-│     ├─ app.js                    공통 처리 순서(CORS, 로그인 검사), 라우트 연결
+│     ├─ app.js                    공통 처리 순서(CORS, 로그인 검사), 상태 확인, 라우트 연결
 │     ├─ api-docs.js               개발 환경 전용 Swagger UI (RA-13)
 │     ├─ auth.js                   로그인 검사(Bearer), 리프레시 토큰 쿠키
 │     ├─ messages.js               오류를 상태 코드와 문구로 변환

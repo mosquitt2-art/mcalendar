@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import pg from 'pg';
 
 // date(1082)는 문자열 그대로, time(1083)은 HH:MM으로 읽는다(N-02)
@@ -28,7 +29,7 @@ const run = async (target, text, params) => {
 /**
  * 접속은 처음 query할 때 한다.
  * @param {string} databaseUrl
- * @returns {{ query: Query, transaction: Transaction, close: () => Promise<void> }}
+ * @returns {{ query: Query, transaction: Transaction, isConnected: () => Promise<boolean>, close: () => Promise<void> }}
  */
 export function createDb(databaseUrl) {
   const pool = new pg.Pool({ connectionString: databaseUrl });
@@ -59,6 +60,19 @@ export function createDb(databaseUrl) {
       } finally {
         client.off('error', onError);
         client.release(broken);
+      }
+    },
+    /** 3초 안에 응답하지 않으면 연결되지 않은 것으로 본다 */
+    async isConnected() {
+      const timeout = sleep(3000, null, { ref: false }).then(() => {
+        throw Object.assign(new Error('응답 없음'), { code: 'TIMEOUT' });
+      });
+      try {
+        await Promise.race([pool.query('SELECT 1'), timeout]);
+        return true;
+      } catch (error) {
+        console.error(`[db] 연결 확인 실패 code=${error.code}`);
+        return false;
       }
     },
     close: () => pool.end(),

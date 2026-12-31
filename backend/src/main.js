@@ -28,6 +28,7 @@ export function buildApp({ config, db, now }) {
     categories: categoryUseCases({ categories }),
     schedules: scheduleUseCases({ schedules, categories, shares, now }),
     shares: shareUseCases({ shares, users, now }),
+    isDatabaseConnected: db.isConnected,
     corsOrigin: config.corsOrigin,
     secureCookie: config.nodeEnv === 'production',
     showApiDocs: config.nodeEnv === 'development',

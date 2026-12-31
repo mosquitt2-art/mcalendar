@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import net from 'node:net';
 import { startApp, send, expect, snapshot, blockSignup, ERR } from './helper.js';
 
 const ORIGIN = process.env.CORS_ORIGIN;
@@ -107,6 +108,20 @@ test('JSON 객체가 아니거나 너무 큰 본문은 fields 없는 400이다',
   }
   assert.deepEqual(await snapshot(app), before);
   expect(await send(app, 'POST', '/api/categories', { name: '대조' }, { ...auth, 'Content-Type': 'application/json; charset=utf-8' }), 204, undefined);
+});
+
+test('상태 확인은 로그인 없이 DB 연결 상태를 알려 준다', async (t) => {
+  expect(await app.fetch('/api/health'), 200, { status: 'ok', databases: { postgresql: 'ok' } });
+
+  // 접속은 받지만 응답하지 않는 DB
+  const sockets = [];
+  const silent = net.createServer((socket) => sockets.push(socket)).listen(0);
+  t.after(() => { sockets.forEach((socket) => socket.destroy()); silent.close(); });
+  for (const port of [1, silent.address().port]) {
+    const broken = await startApp({ env: { DATABASE_URL: `postgres://u:p@localhost:${port}/none_test` } });
+    t.after(() => broken.close());
+    expect(await broken.fetch('/api/health'), 503, { status: 'error', databases: { postgresql: 'error' } });
+  }
 });
 
 test('Swagger UI는 개발 환경에서만 열린다', async (t) => {
