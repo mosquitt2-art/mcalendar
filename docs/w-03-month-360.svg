@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="744" viewBox="0 0 360 744" role="img" aria-labelledby="t d">
+<title id="t">W-03 캘린더 월뷰 360px 샘플</title>
+<desc id="d">2027년 1월. 오늘은 13일이고 14일을 선택한 상태. 와이어프레임 v0.6의 배치에 스타일 가이드 v0.1의 색을 적용했다</desc>
+<style>
+text { font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; fill: #222222; }
+.b { font-weight: 700; }
+.num { font-variant-numeric: tabular-nums; }
+.soft { fill: #f1eefe; }
+.primary { fill: #6955ea; }
+.subtle { fill: #f8f8f8; }
+.today { fill: #f0f8fc; }
+.own { fill: #e4defd; }
+.shared { fill: #fde3d3; }
+.pri { fill: #6955ea; }
+.muted { fill: #6b6b6b; }
+.sun { fill: #c9252d; }
+.inv { fill: #ffffff; }
+.own-text { fill: #3b2a8c; }
+.shared-text { fill: #7a3412; }
+.shared-mark { fill: #bd5219; }
+.btn { fill: #ffffff; stroke: #8c8c8c; }
+.line { fill: none; stroke: #e5e5e5; }
+.input-line { stroke: #8c8c8c; }
+.selected { fill: none; stroke: #222222; }
+</style>
+<rect width="360" height="744" fill="#ffffff"/>
+
+<!-- 상단 메뉴 -->
+<rect x="12" y="8" width="62" height="32" rx="4" class="soft"/>
+<text x="43" y="29" font-size="14" text-anchor="middle" class="pri b">캘린더</text>
+<text x="113" y="29" font-size="14" text-anchor="middle">목록</text>
+<text x="182" y="29" font-size="14" text-anchor="middle">카테고리</text>
+<text x="251" y="29" font-size="14" text-anchor="middle">공유</text>
+<text x="316" y="29" font-size="14" text-anchor="middle">로그아웃</text>
+<path d="M0 47.5H360" class="line"/>
+
+<!-- 도구 줄 -->
+<rect x="12.5" y="60.5" width="39" height="39" rx="4" class="btn"/>
+<text x="32" y="85" font-size="14" text-anchor="middle">&lt;</text>
+<text x="108" y="86.5" font-size="18" text-anchor="middle" class="b">2027년 1월</text>
+<rect x="164.5" y="60.5" width="39" height="39" rx="4" class="btn"/>
+<text x="184" y="85" font-size="14" text-anchor="middle">&gt;</text>
+<rect x="228.5" y="60.5" width="119" height="39" rx="4" class="btn"/>
+<path d="M232 60H268V100H232A4 4 0 0 1 228 96V64A4 4 0 0 1 232 60Z" class="primary"/>
+<path d="M308.5 61V99" class="input-line"/>
+<text x="248" y="85" font-size="14" text-anchor="middle" class="inv">월</text>
+<text x="288" y="85" font-size="14" text-anchor="middle">주</text>
+<text x="328" y="85" font-size="14" text-anchor="middle">일</text>
+<rect x="12.5" y="108.5" width="51" height="39" rx="4" class="btn"/>
+<text x="38" y="133" font-size="14" text-anchor="middle">필터</text>
+<rect x="264" y="108" width="84" height="40" rx="4" class="primary"/>
+<text x="306" y="133" font-size="14" text-anchor="middle" class="inv">일정 등록</text>
+
+<!-- 달력 -->
+<rect x="12" y="160" width="336" height="28" class="subtle"/>
+<text x="36" y="178.3" font-size="12" text-anchor="middle" class="sun">일</text>
+<text x="84" y="178.3" font-size="12" text-anchor="middle">월</text>
+<text x="132" y="178.3" font-size="12" text-anchor="middle">화</text>
+<text x="180" y="178.3" font-size="12" text-anchor="middle">수</text>
+<text x="228" y="178.3" font-size="12" text-anchor="middle">목</text>
+<text x="276" y="178.3" font-size="12" text-anchor="middle">금</text>
+<text x="324" y="178.3" font-size="12" text-anchor="middle">토</text>
+<rect x="156" y="332" width="48" height="72" class="today"/>
+<path d="M12.5 160V620M60.5 160V620M108.5 160V620M156.5 160V620M204.5 160V620M252.5 160V620M300.5 160V620M347.5 160V620M12 160.5H348M12 187.5H348M12 259.5H348M12 331.5H348M12 403.5H348M12 475.5H348M12 547.5H348M12 619.5H348" class="line"/>
+<text x="16" y="202.3" font-size="12" text-anchor="start" class="muted">27</text>
+<text x="64" y="202.3" font-size="12" text-anchor="start" class="muted">28</text>
+<text x="112" y="202.3" font-size="12" text-anchor="start" class="muted">29</text>
+<text x="160" y="202.3" font-size="12" text-anchor="start" class="muted">30</text>
+<text x="208" y="202.3" font-size="12" text-anchor="start" class="muted">31</text>
+<text x="256" y="202.3" font-size="12" text-anchor="start">1</text>
+<text x="304" y="202.3" font-size="12" text-anchor="start">2</text>
+<text x="16" y="274.3" font-size="12" text-anchor="start" class="sun">3</text>
+<text x="64" y="274.3" font-size="12" text-anchor="start">4</text>
+<text x="112" y="274.3" font-size="12" text-anchor="start">5</text>
+<text x="160" y="274.3" font-size="12" text-anchor="start">6</text>
+<text x="208" y="274.3" font-size="12" text-anchor="start">7</text>
+<text x="256" y="274.3" font-size="12" text-anchor="start">8</text>
+<text x="304" y="274.3" font-size="12" text-anchor="start">9</text>
+<text x="16" y="346.3" font-size="12" text-anchor="start" class="sun">10</text>
+<text x="64" y="346.3" font-size="12" text-anchor="start">11</text>
+<text x="112" y="346.3" font-size="12" text-anchor="start">12</text>
+<text x="160" y="346.3" font-size="12" text-anchor="start" class="pri b">13</text>
+<text x="208" y="346.3" font-size="12" text-anchor="start">14</text>
+<text x="256" y="346.3" font-size="12" text-anchor="start">15</text>
+<text x="304" y="346.3" font-size="12" text-anchor="start">16</text>
+<text x="16" y="418.3" font-size="12" text-anchor="start" class="sun">17</text>
+<text x="64" y="418.3" font-size="12" text-anchor="start">18</text>
+<text x="112" y="418.3" font-size="12" text-anchor="start">19</text>
+<text x="160" y="418.3" font-size="12" text-anchor="start">20</text>
+<text x="208" y="418.3" font-size="12" text-anchor="start">21</text>
+<text x="256" y="418.3" font-size="12" text-anchor="start">22</text>
+<text x="304" y="418.3" font-size="12" text-anchor="start">23</text>
+<text x="16" y="490.3" font-size="12" text-anchor="start" class="sun">24</text>
+<text x="64" y="490.3" font-size="12" text-anchor="start">25</text>
+<text x="112" y="490.3" font-size="12" text-anchor="start">26</text>
+<text x="160" y="490.3" font-size="12" text-anchor="start">27</text>
+<text x="208" y="490.3" font-size="12" text-anchor="start">28</text>
+<text x="256" y="490.3" font-size="12" text-anchor="start">29</text>
+<text x="304" y="490.3" font-size="12" text-anchor="start">30</text>
+<text x="16" y="562.3" font-size="12" text-anchor="start" class="sun">31</text>
+<text x="64" y="562.3" font-size="12" text-anchor="start" class="muted">1</text>
+<text x="112" y="562.3" font-size="12" text-anchor="start" class="muted">2</text>
+<text x="160" y="562.3" font-size="12" text-anchor="start" class="muted">3</text>
+<text x="208" y="562.3" font-size="12" text-anchor="start" class="muted">4</text>
+<text x="256" y="562.3" font-size="12" text-anchor="start" class="muted">5</text>
+<text x="304" y="562.3" font-size="12" text-anchor="start" class="muted">6</text>
+<rect x="14" y="352" width="140" height="16" rx="2" class="own"/>
+<text x="36" y="364.3" font-size="12" text-anchor="middle" class="own-text b">업</text>
+<text x="84" y="364.3" font-size="12" text-anchor="middle" class="own-text b">업</text>
+<text x="132" y="364.3" font-size="12" text-anchor="middle" class="own-text b">업</text>
+<rect x="62" y="280" width="44" height="16" rx="2" class="own"/>
+<text x="84" y="292.3" font-size="12" text-anchor="middle" class="own-text b">업</text>
+<rect x="62" y="370" width="44" height="16" rx="2" class="own"/>
+<text x="84" y="382.3" font-size="12" text-anchor="middle" class="own-text b">업</text>
+<rect x="62" y="424" width="44" height="16" rx="2" class="own"/>
+<text x="84" y="436.3" font-size="12" text-anchor="middle" class="own-text b">업</text>
+<rect x="62" y="496" width="44" height="16" rx="2" class="own"/>
+<text x="84" y="508.3" font-size="12" text-anchor="middle" class="own-text b">업</text>
+<rect x="206" y="352" width="44" height="16" rx="2" class="shared"/>
+<text x="228" y="364.3" font-size="12" text-anchor="middle" class="shared-text b">김</text>
+<rect x="254" y="352" width="44" height="16" rx="2" class="own"/>
+<text x="276" y="364.3" font-size="12" text-anchor="middle" class="own-text b">기</text>
+<rect x="14" y="568" width="44" height="16" rx="2" class="own"/>
+<text x="36" y="580.3" font-size="12" text-anchor="middle" class="own-text b">개</text>
+<rect x="205.5" y="332.5" width="46" height="70" class="selected"/>
+
+<!-- 선택한 날짜의 일정 -->
+<text x="12" y="651" font-size="14" text-anchor="start" class="b">1월 14일 (목)</text>
+<path d="M12 664.5H348" class="line"/>
+<text x="12" y="692" font-size="14" text-anchor="start" class="muted num">13:00~14:00</text>
+<text x="112" y="692" font-size="14" text-anchor="start">고객 미팅</text>
+<text x="112" y="712" font-size="14" text-anchor="start" class="shared-mark">김민수(32)</text>
+<path d="M12 728.5H348" class="line"/>
+</svg>

@@ -1,7 +1,7 @@
 # MCalendar 실행 계획
 
-**현재 버전: 0.7** (2026-12-31)
-**기준 문서:** [도메인 정의서](1-domain-definition.md) v0.9, [PRD](2-prd.md) v1.12, [사용자 시나리오](3-user-scenario.md) v0.7, [와이어프레임](4-wireframe.md) v0.6, [프로젝트 구조 설계 원칙](5-project-principle.md) v0.14, [아키텍처 다이어그램](6-arch-diagram.md) v0.8, [ERD](7-erd.md) v0.8
+**현재 버전: 0.8** (2026-12-31)
+**기준 문서:** [도메인 정의서](1-domain-definition.md) v0.9, [PRD](2-prd.md) v1.12, [사용자 시나리오](3-user-scenario.md) v0.7, [와이어프레임](4-wireframe.md) v0.6, [프로젝트 구조 설계 원칙](5-project-principle.md) v0.15, [아키텍처 다이어그램](6-arch-diagram.md) v0.9, [ERD](7-erd.md) v0.9
 
 > 무엇을 어떤 순서로 만들고, 언제 끝났다고 보는지 정한다. 규칙의 내용은 기준 문서의 ID로 참조하며, 다르면 기준 문서가 우선한다. 기준 문서에 없는 선택에는 `[가정]`을 붙인다.
 
@@ -9,6 +9,7 @@
 
 | 버전 | 일자 | 변경 내용 |
 |---|---|---|
+| 0.8 | 2026-12-31 | FE-01 진행 결과 표시, `npm test`를 FE-01부터 적용(T-06), 기준 문서 버전 갱신. Task 변경 없음. 1장, 5장 |
 | 0.7 | 2026-12-31 | 2단계가 끝난 뒤 추가한 백엔드 기능 기록, 기준 문서 버전 갱신. Task 변경 없음. 7장 |
 | 0.6 | 2026-12-30 | 기준 문서 버전 갱신. Task 변경 없음 |
 | 0.5 | 2026-12-30 | 기준 문서 버전 갱신. Task 변경 없음 |
@@ -23,7 +24,7 @@
 2. Task는 선행 Task의 완료 조건이 모두 체크된 뒤 시작한다. 같은 단계 안에서 선행 관계가 없는 Task는 순서를 바꿔도 된다.
 3. 완료 조건은 실제로 실행해 확인한 뒤 체크한다. 확인하지 못한 항목은 비워 둔다.
 4. 백엔드와 프론트엔드의 모든 Task는 아래 공통 완료 조건도 만족해야 한다. Task마다 반복해 적지 않는다.
-   - 해당 프로젝트의 검사가 통과한다(T-07). `backend`는 `npm run lint`와 `npm test`, `frontend`는 `npm run lint`와 `npm run build`이며, FE-07부터는 `npm test`도 포함한다.
+   - 해당 프로젝트의 검사가 통과한다(T-07). `backend`는 `npm run lint`와 `npm test`, `frontend`는 `npm run lint`, `npm test`, `npm run build`다.
    - 새 파일은 구조 설계 원칙 6장의 위치에 있다.
 5. 앞 단계의 결함을 발견하면 그 단계의 코드와 테스트를 고치고, 관련 완료 조건을 다시 확인한 뒤 돌아온다.
 
@@ -388,7 +389,7 @@ flowchart TB
 
 ## 5. 3단계: 프론트엔드
 
-경로는 `frontend/` 기준이다. 화면 자동 테스트는 두지 않으므로(T-06), 화면이 있는 Task는 **너비 360px와 1280px에서 모두** 직접 확인한 뒤 체크한다. 두 너비 모두 페이지가 가로로 스크롤되지 않아야 한다(FR-23).
+경로는 `frontend/` 기준이다. 화면(`.jsx`) 자동 테스트는 두지 않으므로(T-06), 화면이 있는 Task는 **너비 360px와 1280px에서 모두** 직접 확인한 뒤 체크한다. 두 너비 모두 페이지가 가로로 스크롤되지 않아야 한다(FR-23).
 
 시나리오의 현재 시점은 2027년 1월 13일이고 화면은 실제 현재 시각을 쓴다. 진행 상태는 날짜에 따라 시나리오와 다를 수 있으므로, 화면에서는 오늘을 기준으로 만든 일정으로 확인한다. 시나리오와 같은 시점의 결과는 BE-05와 BE-11의 테스트가 보장한다.
 
@@ -399,13 +400,13 @@ flowchart TB
 **수행 작업**
 - Vite, React 19, `react-router` 8, ESLint로 프로젝트를 만든다. UI·캘린더·날짜 라이브러리는 설치하지 않는다(RA-07, 08, 10).
 - `vite.config.js`: `VITE_API_BASE_URL` 확인, 포트 5173과 `strictPort`. `/api` 전달은 두지 않는다.
-- `.env.example`, `index.html`, `main.jsx`, `App.jsx`(주소 6개), `dates.js`, `labels.js`, `styles.css`(768px 전환)를 만든다.
+- `.env.example`, `index.html`, `main.jsx`, `App.jsx`(주소 6개), `dates.js`, `labels.js`, `log.js`, `styles.css`(768px 전환)를 만든다.
 
 **완료 조건**
-- [ ] `npm run dev`로 `http://localhost:5173`이 열리고, `npm run lint`와 `npm run build`가 통과한다
-- [ ] `VITE_API_BASE_URL`이 없으면 빌드가 이유를 출력하고 멈춘다
-- [ ] 6개 주소로 직접 들어가면 각각의 빈 화면이 열린다
-- [ ] 브라우저 시간대를 뉴욕으로 바꿔도 `dates.js`의 오늘이 한국 날짜다
+- [x] `npm run dev`로 `http://localhost:5173`이 열리고, `npm run lint`와 `npm run build`가 통과한다
+- [x] `VITE_API_BASE_URL`이 없으면 빌드가 이유를 출력하고 멈춘다
+- [x] 6개 주소로 직접 들어가면 각각의 빈 화면이 열린다
+- [x] 브라우저 시간대를 뉴욕으로 바꿔도 `dates.js`의 오늘이 한국 날짜다
 
 ### FE-02 API 호출, 로그인·회원가입, 메뉴
 
@@ -503,7 +504,7 @@ flowchart TB
 **선행 Task:** FE-05
 
 **수행 작업**
-- `calendar/layout.js`와 `layout.test.js`: 여러 날 막대의 줄 배치, 주 나누기, `+N개` 계산. `npm test`를 추가한다.
+- `calendar/layout.js`와 `layout.test.js`: 여러 날 막대의 줄 배치, 주 나누기, `+N개` 계산.
 - `CalendarPage.jsx`(W-03 도구 줄, 뷰 전환, 필터)와 `MonthView.jsx`(1280px, 360px)를 만들고 W-05에 연결한다.
 
 **완료 조건**

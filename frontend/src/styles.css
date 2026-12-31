@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light;
+
+  /* 바탕과 선 */
+  --bg: #ffffff;
+  --bg-subtle: #f8f8f8;       /* 요일 줄, 표 머리글, 마우스를 올린 줄 */
+  --bg-today: #f0f8fc;        /* 오늘 칸 */
+  --line: #e5e5e5;            /* 칸과 영역을 나누는 선 */
+  --line-input: #8c8c8c;      /* 입력란과 보조 버튼의 테두리 */
+
+  /* 글자 */
+  --text: #222222;
+  --text-muted: #6b6b6b;      /* 도움말, 앞뒤 달 날짜, 끝난 상태 */
+
+  /* 강조 */
+  --primary: #6955ea;         /* 강조 버튼, 선택, 링크, 초점 */
+  --primary-hover: #5843d0;
+  --primary-soft: #f1eefe;    /* 선택된 메뉴의 바탕 */
+
+  /* 일정 */
+  --own-bg: #e4defd;          /* 자신의 일정 */
+  --own-text: #3b2a8c;
+  --own-mark: #6955ea;
+  --shared-bg: #fde3d3;       /* 공유받은 일정 */
+  --shared-text: #7a3412;
+  --shared-mark: #bd5219;
+
+  /* 뜻이 있는 색 */
+  --danger: #c9252d;          /* 오류, 삭제, 기한 경과 */
+  --sunday: #c9252d;
+  --success: #1f7a45;         /* 가입 완료 문구 */
+
+  /* 글꼴 */
+  --font: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 모서리 */
+  --radius: 4px;
+  --radius-dialog: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+main {
+  padding: 24px;
+}
+
+@media (width < 768px) {
+  main {
+    padding: 12px;
+  }
+}
