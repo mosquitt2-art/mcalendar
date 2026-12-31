@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PROGRESS_LABELS, REPEAT_LABELS, SHARE_STATUS_LABELS, firstLetter } from './labels.js';
+import { PROGRESS_LABELS, REPEAT_LABELS, SHARE_STATUS_LABELS, SAVE_FAILED, SORT_LABELS, firstLetter } from './labels.js';
 
 // entries 비교로 값과 함께 화면 표시 순서(키 순서)도 확인한다
 const same = (actual, expected) => assert.deepEqual(Object.entries(actual), Object.entries(expected));
@@ -22,4 +22,12 @@ test('공유 상태 이름과 순서', () => {
 test('firstLetter는 이모지를 쪼개지 않는다', () => {
   assert.equal(firstLetter('업무'), '업');
   assert.equal(firstLetter('🎉파티'), '🎉');
+});
+
+test('저장 실패 문구', () => {
+  assert.equal(SAVE_FAILED, '저장하지 못했습니다. 다시 시도하세요.');
+});
+
+test('정렬 이름과 순서', () => {
+  same(SORT_LABELS, { start_date: '시작일자', end_date: '종료일자', owner: '소유자', category: '카테고리', progress: '진행 상태' });
 });

@@ -10,3 +10,7 @@ export const SHARE_STATUS_LABELS = {
 
 // name[0]은 이모지 같은 보조 평면 글자를 반으로 자른다
 export const firstLetter = (name) => [...name][0];
+
+export const SAVE_FAILED = '저장하지 못했습니다. 다시 시도하세요.';
+
+export const SORT_LABELS = { start_date: '시작일자', end_date: '종료일자', owner: '소유자', category: '카테고리', progress: '진행 상태' };

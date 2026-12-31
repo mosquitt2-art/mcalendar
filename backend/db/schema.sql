@@ -1,7 +1,7 @@
 SET client_encoding = 'UTF8';
 
 -- MCalendar 데이터베이스 스키마 (PostgreSQL 17)
--- 기준 문서: docs/7-erd.md v0.9. 괄호 안의 ID는 docs 문서의 규칙 번호다.
+-- 기준 문서: docs/7-erd.md v0.10. 괄호 안의 ID는 docs 문서의 규칙 번호다.
 --
 -- 빈 데이터베이스에 한 번만 실행한다. 이미 테이블이 있으면 오류로 멈추고 아무것도 바꾸지 않는다.
 --   createdb -E UTF8 -T template0 mcalendar

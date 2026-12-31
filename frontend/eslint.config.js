@@ -12,7 +12,7 @@ export default [
   },
   {
     files: ['src/**/*.{js,jsx}'],
-    languageOptions: { globals: { document: 'readonly' } },
+    languageOptions: { globals: Object.fromEntries(['document', 'window', 'location', 'localStorage', 'fetch', 'BroadcastChannel', 'URLSearchParams', 'AbortController', 'FormData', 'setTimeout'].map((name) => [name, 'readonly'])) },
     plugins: { 'react-hooks': reactHooks },
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
   },
