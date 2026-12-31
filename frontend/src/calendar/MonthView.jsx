@@ -1,12 +1,13 @@
-import { daysBetween, formatRange, formatTimes, today, weekday } from '../dates.js';
-import { firstLetter } from '../labels.js';
+import { daysBetween, formatRange, formatTimes, isSunday, today, weekday } from '../dates.js';
+import { categoryLabel, firstLetter } from '../labels.js';
 import { layoutBars, onDate, toWeeks } from './layout.js';
+import { t } from '../i18n.js';
 
 export const classes = (...names) => names.filter(Boolean).join(' ');
 
 /** 요일과 오늘에 따른 날짜 글자의 모양 */
 export const dayClass = (date) =>
-  classes(weekday(date) === '일' && 'cal-sunday', date === today() && 'cal-is-today');
+  classes(isSunday(date) && 'cal-sunday', date === today() && 'cal-is-today');
 
 /** 이어지는 쪽의 모서리를 없앤다 */
 export const barClass = ({ isStart, isEnd }) =>
@@ -30,7 +31,7 @@ export function Occurrence({ occurrence, showTime, onOpen, onGrab, dragging, cla
       onClick={() => onOpen(occurrence)}
       onPointerDown={onGrab && ((event) => onGrab(event, occurrence))}
     >
-      <span className="cal-title">{isMine && <b>{firstLetter(categoryName)}</b>}{isMine && ' '}{title}</span>
+      <span className="cal-title">{isMine && <b>{firstLetter(categoryLabel(categoryName))}</b>}{isMine && ' '}{title}</span>
       {!isMine && <>{' '}<span className="cal-owner">{ownerDisplayName}</span></>}
       {showTime && startTime !== null && <>{' '}<span className="cal-time">{startTime}~<wbr />{endTime}</span></>}
     </button>
@@ -40,7 +41,7 @@ export function Occurrence({ occurrence, showTime, onOpen, onGrab, dragging, cla
 /** 360px에서 하루의 일정을 시간순으로 보여 주는 목록 */
 export function DayList({ date, occurrences, onOpen }) {
   const items = onDate(occurrences, date);
-  if (items.length === 0) return <p className="cal-none">일정 없음</p>;
+  if (items.length === 0) return <p className="cal-none">{t('일정 없음')}</p>;
   return (
     <ul className="cal-list">
       {items.map((o) => (
@@ -77,7 +78,7 @@ export default function MonthView({
       className={classes(cellClass(date), date === selected && 'cal-selected')}
       style={{ gridColumn: col + 1 }}
       aria-pressed={date === selected}
-      aria-label={`${formatRange('day', date)}, 일정 ${onDate(occurrences, date).length}건`}
+      aria-label={t('{date}, 일정 {count}건', { date: formatRange('day', date), count: onDate(occurrences, date).length })}
       onClick={() => onDay(date)}
     >
       <span className={dayClass(date)}>{Number(date.slice(8))}</span>
@@ -86,7 +87,7 @@ export default function MonthView({
   // 키보드로는 날짜 버튼을, 마우스로는 칸 전체를 누른다. 버튼의 클릭도 칸에서 받는다
   const cell = (date, col) => (
     <div key={date} data-date={date} className={cellClass(date)} style={{ gridColumn: col + 1 }} onClick={() => onDay(date)}>
-      <button type="button" className={classes('cal-date', dayClass(date))} aria-label={`${formatRange('day', date)} 일정 등록`}>
+      <button type="button" className={classes('cal-date', dayClass(date))} aria-label={t('{date} 일정 등록', { date: formatRange('day', date) })}>
         {Number(date.slice(8))}
       </button>
     </div>
@@ -103,7 +104,7 @@ export default function MonthView({
         style={placeAt(lane, startCol, endCol)}
       >
         {Array.from({ length: endCol - startCol + 1 }, (_, i) => (
-          <b key={i}>{firstLetter(o.isMine ? o.categoryName : o.ownerDisplayName)}</b>
+          <b key={i}>{firstLetter(o.isMine ? categoryLabel(o.categoryName) : o.ownerDisplayName)}</b>
         ))}
       </span>
     );
@@ -125,7 +126,7 @@ export default function MonthView({
       <div className={classes('cal-month', mobile && 'cal-month-mobile')}>
         <div className="cal-weekdays">
           {weeks[0].map((date) => (
-            <span key={date} className={weekday(date) === '일' ? 'cal-sunday' : undefined}>{weekday(date)}</span>
+            <span key={date} className={isSunday(date) ? 'cal-sunday' : undefined}>{weekday(date)}</span>
           ))}
         </div>
         {weeks.map((days) => {
@@ -142,10 +143,10 @@ export default function MonthView({
                   type="button"
                   className="cal-more"
                   style={placeAt(lane, col)}
-                  aria-label={`${formatRange('day', days[col])} +${count}개`}
+                  aria-label={`${formatRange('day', days[col])} ${t('+{count}개', { count })}`}
                   onClick={() => onMore(days[col])}
                 >
-                  {`+${count}개`}
+                  {t('+{count}개', { count })}
                 </button>
               )))}
             </div>

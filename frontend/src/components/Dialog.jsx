@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { SAVE_FAILED } from '../labels.js';
+import { t } from '../i18n.js';
 
 // 부모가 렌더링하면 열리고 빼면 닫힌다
 export default function Dialog({ title, onClose, onSubmit, saving, error, formRef, actions, closeButton = true, className, children }) {
@@ -25,7 +26,7 @@ export default function Dialog({ title, onClose, onSubmit, saving, error, formRe
       <form noValidate ref={formRef} onSubmit={(e) => { e.preventDefault(); onSubmit?.(e); }}>
         <div className="dialog-head">
           <h2 id={titleId}>{title}</h2>
-          {closeButton && <button type="button" disabled={saving} onClick={onClose}>닫기</button>}
+          {closeButton && <button type="button" disabled={saving} onClick={onClose}>{t('닫기')}</button>}
         </div>
         {children}
         {error && !error.fields && <p className="save-error" role="alert">{SAVE_FAILED}</p>}

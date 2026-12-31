@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { daysBetween, formatRange, today, weekday } from '../dates.js';
 import { durationMinutes, inAllDayRow, layoutBars, layoutDay, toMinutes } from './layout.js';
 import { Occurrence, barClass, classes, dayClass, isDropDate } from './MonthView.jsx';
+import { t } from '../i18n.js';
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const PX = 0.8; // 1시간 48px
@@ -59,7 +60,7 @@ export default function TimeGridView({ days, occurrences, drag, onOpen, onMore, 
         </div>
       )}
       <div className="cal-time-row cal-all-day" style={{ ...columns, gridTemplateRows: `repeat(${lanes}, auto) 1fr` }}>
-        <span className="cal-hour">종일</span>
+        <span className="cal-hour">{t('종일')}</span>
         {days.map((date, col) => (
           <div
             key={date}
@@ -82,10 +83,10 @@ export default function TimeGridView({ days, occurrences, drag, onOpen, onMore, 
         ))}
       </div>
       {/* 요일 줄과 종일 줄을 스크롤 밖에 둬야 그 아래 가려진 시간 칸이 잡히지 않는다 */}
-      <div ref={scroller} className="cal-scroll" tabIndex={0} role="region" aria-label="시간별 일정">
+      <div ref={scroller} className="cal-scroll" tabIndex={0} role="region" aria-label={t('시간별 일정')}>
         <div className="cal-hours" style={columns}>
           <div>
-            {HOURS.map((hour) => <div key={hour} className="cal-hour">{hour}시</div>)}
+            {HOURS.map((hour) => <div key={hour} className="cal-hour">{t('{hour}시', { hour })}</div>)}
           </div>
           {days.map((date) => {
             const { blocks, more } = layoutDay(date, occurrences, week ? 2 : undefined);
@@ -98,10 +99,10 @@ export default function TimeGridView({ days, occurrences, drag, onOpen, onMore, 
                     type="button"
                     className="cal-more cal-block-more"
                     style={{ top: top * PX, height: (bottom - top) * PX }}
-                    aria-label={`${formatRange('day', date)} +${count}개`}
+                    aria-label={`${formatRange('day', date)} ${t('+{count}개', { count })}`}
                     onClick={() => onMore(date)}
                   >
-                    {`+${count}개`}
+                    {t('+{count}개', { count })}
                   </button>
                 ))}
                 <DropBox drag={drag} date={date} />

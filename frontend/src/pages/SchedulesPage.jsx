@@ -3,11 +3,12 @@ import { request, withQuery } from '../api.js';
 import { useLoad } from '../useLoad.js';
 import { useSave } from '../useSave.js';
 import { formatPeriod, formatTimes, today } from '../dates.js';
-import { PROGRESS_LABELS, REPEAT_LABELS, SAVE_FAILED, SORT_LABELS } from '../labels.js';
+import { PROGRESS_LABELS, REPEAT_LABELS, SAVE_FAILED, SORT_LABELS, categoryLabel, ownName } from '../labels.js';
 import Field from '../components/Field.jsx';
 import FilterPanel, { FilterButton } from '../components/FilterPanel.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
 import ScheduleDialog from '../dialogs/ScheduleDialog.jsx';
+import { t } from '../i18n.js';
 
 // 연도를 입력하는 중의 0002-.. 로는 조회하지 않는다
 const complete = (date) => (date >= '1000' ? date : '');
@@ -61,13 +62,13 @@ export default function SchedulesPage({ filter, onFilterChange }) {
   } else if (!data) {
     content = <LoadStatus error={error} onRetry={reload} />;
   } else if (data.length === 0) {
-    content = <p className="status">{filtered ? '조건에 맞는 일정이 없습니다.' : '일정이 없습니다.'}</p>;
+    content = <p className="status">{filtered ? t('조건에 맞는 일정이 없습니다.') : t('일정이 없습니다.')}</p>;
   } else {
     content = (
       <table className="list-table">
         <thead>
           <tr>
-            {['완료', '제목', '기간', '시간', '반복', '카테고리', '소유자', '상태'].map((name) => (
+            {[t('완료'), t('제목'), t('기간'), t('시간'), t('반복'), t('카테고리'), t('소유자'), t('상태')].map((name) => (
               <th key={name} scope="col">{name}</th>
             ))}
           </tr>
@@ -80,7 +81,7 @@ export default function SchedulesPage({ filter, onFilterChange }) {
                   <label className="check">
                     <input
                       type="checkbox"
-                      aria-label={`${s.title} 완료`}
+                      aria-label={t('{title} 완료', { title: s.title })}
                       checked={toggled?.data === data && toggled.id === s.id ? toggled.isCompleted : s.isCompleted}
                       onChange={(e) => toggle(s.id, e.target.checked)}
                     />
@@ -97,8 +98,8 @@ export default function SchedulesPage({ filter, onFilterChange }) {
               <td className={s.repeatType === 'none' ? 'list-repeat list-none' : 'list-repeat'}>
                 {s.repeatType === 'none' ? '-' : REPEAT_LABELS[s.repeatType]}
               </td>
-              <td className="list-category"><span>{s.categoryName}</span></td>
-              <td className={s.isMine ? 'list-owner' : 'list-owner list-shared'}><span>{s.ownerDisplayName}</span></td>
+              <td className="list-category"><span>{categoryLabel(s.categoryName)}</span></td>
+              <td className={s.isMine ? 'list-owner' : 'list-owner list-shared'}><span>{s.isMine ? ownName(s.ownerDisplayName) : s.ownerDisplayName}</span></td>
               <td className={`list-progress list-${s.progress}`}>{PROGRESS_LABELS[s.progress]}</td>
             </tr>
           ))}
@@ -120,11 +121,11 @@ export default function SchedulesPage({ filter, onFilterChange }) {
         <div className="toolbar list-toolbar">
           <FilterButton filter={all} onClick={() => setFilterOpen(true)} />
           <div className="list-sort">
-            <Field label="정렬" as="select" value={sort} onChange={(e) => setSort(e.target.value)}>
+            <Field label={t('정렬')} as="select" value={sort} onChange={(e) => setSort(e.target.value)}>
               {Object.entries(SORT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </Field>
           </div>
-          <button type="button" className="primary list-add" onClick={() => open({ date: today() })}>일정 등록</button>
+          <button type="button" className="primary list-add" onClick={() => open({ date: today() })}>{t('일정 등록')}</button>
         </div>
         {saveError && <p className="save-error" role="alert">{SAVE_FAILED}</p>}
         {notice && <p className="notice" role="status">{notice}</p>}

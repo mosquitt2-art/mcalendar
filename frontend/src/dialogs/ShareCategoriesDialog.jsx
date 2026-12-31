@@ -5,8 +5,9 @@ import Dialog from '../components/Dialog.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
 import { useLoad } from '../useLoad.js';
 import { useSave } from '../useSave.js';
+import { t } from '../i18n.js';
 
-const TITLE = '공유할 카테고리 선택';
+const TITLE = t('공유할 카테고리 선택');
 
 function CategoriesForm({ share, categories, onClose, onSaved, onStale }) {
   const approving = share.status === 'requested';
@@ -38,19 +39,19 @@ function CategoriesForm({ share, categories, onClose, onSaved, onStale }) {
       formRef={formRef}
       actions={(
         <button type="submit" className="primary" disabled={saving || !categories.length}>
-          {approving ? '승인' : '저장'}
+          {approving ? t('승인') : t('저장')}
         </button>
       )}
     >
       <dl className="share-info">
-        <dt>요청자</dt>
+        <dt>{t('요청자')}</dt>
         <dd>{share.displayName}</dd>
-        <dt>메시지</dt>
+        <dt>{t('메시지')}</dt>
         <dd className="share-message">{share.message}</dd>
       </dl>
       {categories.length ? (
         <fieldset className="share-choices" aria-describedby={fieldError ? 'share-categories-error' : undefined}>
-          <legend className="visually-hidden">공유할 카테고리</legend>
+          <legend className="visually-hidden">{t('공유할 카테고리')}</legend>
           {categories.map((category) => (
             <label key={category.id} className="check">
               <input
@@ -63,12 +64,12 @@ function CategoriesForm({ share, categories, onClose, onSaved, onStale }) {
             </label>
           ))}
           {fieldError && <p id="share-categories-error" className="field-error">{fieldError}</p>}
-          <p className="help">&apos;기본&apos; 일정은 공유할 수 없습니다.</p>
+          <p className="help">{t("'기본' 일정은 공유할 수 없습니다.")}</p>
         </fieldset>
       ) : (
         <p>
-          공유할 카테고리가 없습니다. 카테고리를 먼저 추가하세요.{' '}
-          <Link to="/categories">카테고리 추가</Link>
+          {t('공유할 카테고리가 없습니다. 카테고리를 먼저 추가하세요.')}{' '}
+          <Link to="/categories">{t('카테고리 추가')}</Link>
         </p>
       )}
     </Dialog>

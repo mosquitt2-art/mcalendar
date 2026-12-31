@@ -12,9 +12,11 @@ import { dropStart } from '../calendar/layout.js';
 import MonthView from '../calendar/MonthView.jsx';
 import TimeGridView from '../calendar/TimeGridView.jsx';
 import WeekListView from '../calendar/WeekListView.jsx';
+import { t } from '../i18n.js';
 
-const VIEWS = { month: '월', week: '주', day: '일' };
-const UNITS = { month: '달', week: '주', day: '날' };
+const VIEWS = { month: t('월'), week: t('주'), day: t('일') };
+const PREVIOUS = { month: t('이전 달'), week: t('이전 주'), day: t('이전 날') };
+const NEXT = { month: t('다음 달'), week: t('다음 주'), day: t('다음 날') };
 
 const narrow = window.matchMedia('(width < 768px)');
 const subscribe = (onChange) => {
@@ -150,11 +152,11 @@ export default function CalendarPage({ filter, onFilterChange }) {
       <div className="cal">
         <div className="toolbar cal-toolbar">
           <div className="cal-nav">
-            <button type="button" aria-label={`이전 ${UNITS[view]}`} onClick={() => go(view, shiftDate(view, shown, -1))}>&lt;</button>
+            <button type="button" aria-label={PREVIOUS[view]} onClick={() => go(view, shiftDate(view, shown, -1))}>&lt;</button>
             <h1 aria-live="polite">{formatRange(view, shown)}</h1>
-            <button type="button" aria-label={`다음 ${UNITS[view]}`} onClick={() => go(view, shiftDate(view, shown, 1))}>&gt;</button>
+            <button type="button" aria-label={NEXT[view]} onClick={() => go(view, shiftDate(view, shown, 1))}>&gt;</button>
           </div>
-          <div className="cal-views" role="group" aria-label="보기">
+          <div className="cal-views" role="group" aria-label={t('보기')}>
             {Object.entries(VIEWS).map(([key, label]) => (
               <button key={key} type="button" aria-pressed={key === view} onClick={() => go(key, date)}>{label}</button>
             ))}
@@ -165,7 +167,7 @@ export default function CalendarPage({ filter, onFilterChange }) {
             className="primary cal-add"
             onClick={() => open({ date: view === 'day' || (view === 'month' && mobile) ? date : today() })}
           >
-            일정 등록
+            {t('일정 등록')}
           </button>
         </div>
         {moveError && <p className="save-error" role="alert">{SAVE_FAILED}</p>}
@@ -182,9 +184,9 @@ export default function CalendarPage({ filter, onFilterChange }) {
       )}
       {confirm && (
         <ConfirmDialog
-          title={`'${confirm.occurrence.title}' 일정을 옮길까요?`}
-          message="지난 회차를 포함한 모든 회차가 함께 이동합니다."
-          actionLabel="이동"
+          title={t("'{title}' 일정을 옮길까요?", { title: confirm.occurrence.title })}
+          message={t('지난 회차를 포함한 모든 회차가 함께 이동합니다.')}
+          actionLabel={t('이동')}
           danger={false}
           onClose={() => setConfirm(null)}
           onConfirm={() => { setConfirm(null); move(confirm); }}

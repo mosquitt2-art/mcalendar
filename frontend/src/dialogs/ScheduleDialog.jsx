@@ -3,11 +3,12 @@ import { request } from '../api.js';
 import { useLoad } from '../useLoad.js';
 import { useSave } from '../useSave.js';
 import { formatFullPeriod } from '../dates.js';
-import { PROGRESS_LABELS, REPEAT_LABELS } from '../labels.js';
+import { PROGRESS_LABELS, REPEAT_LABELS, categoryLabel } from '../labels.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Dialog from '../components/Dialog.jsx';
 import Field from '../components/Field.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
+import { t } from '../i18n.js';
 
 const noSubmit = (e) => e?.preventDefault();
 
@@ -25,7 +26,7 @@ export default function ScheduleDialog({ scheduleId, date, onClose, onSaved, onS
 
   if (!categories.data || (scheduleId && !schedule)) {
     return (
-      <Dialog title={scheduleId ? '일정' : '일정 등록'} onClose={onClose} onSubmit={noSubmit}>
+      <Dialog title={scheduleId ? t('일정') : t('일정 등록')} onClose={onClose} onSubmit={noSubmit}>
         <LoadStatus
           error={detail.error ?? categories.error}
           onRetry={() => {
@@ -79,7 +80,7 @@ function ScheduleForm({ schedule, date, categories, onClose, onSaved, onStale })
     save(async () => {
       // 일부만 입력한 날짜·시간은 ''로 와서 종일로 저장될 수 있다
       const bad = [...formRef.current.elements].find((el) => el.validity?.badInput);
-      if (bad) throw { status: 400, fields: { [bad.name]: '형식이 올바르지 않습니다.' } };
+      if (bad) throw { status: 400, fields: { [bad.name]: t('형식이 올바르지 않습니다.') } };
       const { isCompleted, ...input } = values;
       const body = {
         ...input,
@@ -99,7 +100,7 @@ function ScheduleForm({ schedule, date, categories, onClose, onSaved, onStale })
   return (
     <>
       <Dialog
-        title={schedule ? '일정 수정' : '일정 등록'}
+        title={schedule ? t('일정 수정') : t('일정 등록')}
         className="schedule-dialog"
         onClose={onClose}
         onSubmit={submit}
@@ -110,32 +111,32 @@ function ScheduleForm({ schedule, date, categories, onClose, onSaved, onStale })
           <>
             {schedule && (
               <button type="button" className="danger" disabled={saving} onClick={() => setConfirming(true)}>
-                삭제
+                {t('삭제')}
               </button>
             )}
-            <button type="submit" className="primary" disabled={saving}>저장</button>
+            <button type="submit" className="primary" disabled={saving}>{t('저장')}</button>
           </>
         )}
       >
-        {repeating && <p>반복 일정입니다. 수정과 삭제는 모든 회차에 적용됩니다.</p>}
-        <Field label="제목" {...field('title')} />
+        {repeating && <p>{t('반복 일정입니다. 수정과 삭제는 모든 회차에 적용됩니다.')}</p>}
+        <Field label={t('제목')} {...field('title')} />
         <div className="schedule-row">
-          <Field label="시작" type="date" {...field('startDate')} />
-          <Field label="시작시간" labelHidden type="time" {...field('startTime')} />
+          <Field label={t('시작')} type="date" {...field('startDate')} />
+          <Field label={t('시작시간')} labelHidden type="time" {...field('startTime')} />
         </div>
         <div className="schedule-row">
-          <Field label="종료" type="date" {...field('endDate')} />
-          <Field label="종료시간" labelHidden type="time" {...field('endTime')} />
+          <Field label={t('종료')} type="date" {...field('endDate')} />
+          <Field label={t('종료시간')} labelHidden type="time" {...field('endTime')} />
         </div>
-        <p className="help schedule-help">시간을 비우면 종일 일정입니다.</p>
-        <Field label="카테고리" as="select" {...field('categoryId')}>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        <p className="help schedule-help">{t('시간을 비우면 종일 일정입니다.')}</p>
+        <Field label={t('카테고리')} as="select" {...field('categoryId')}>
+          {categories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c.name)}</option>)}
         </Field>
-        <Field label="반복" as="select" {...field('repeatType')}>
+        <Field label={t('반복')} as="select" {...field('repeatType')}>
           {Object.entries(REPEAT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </Field>
         {values.repeatType !== 'none' && (
-          <Field label="반복 종료일" type="date" help="비우면 계속 반복합니다." {...field('repeatUntil')} />
+          <Field label={t('반복 종료일')} type="date" help={t('비우면 계속 반복합니다.')} {...field('repeatUntil')} />
         )}
         {schedule && (
           <label className="check schedule-done">
@@ -144,17 +145,17 @@ function ScheduleForm({ schedule, date, categories, onClose, onSaved, onStale })
               checked={values.isCompleted}
               onChange={(e) => setValues({ ...values, isCompleted: e.target.checked })}
             />
-            완료
+            {t('완료')}
           </label>
         )}
       </Dialog>
       {confirming && (
         <ConfirmDialog
-          title={`'${schedule.title}' 일정을 삭제할까요?`}
+          title={t("'{title}' 일정을 삭제할까요?", { title: schedule.title })}
           message={repeating
-            ? '지난 회차를 포함한 모든 회차가 삭제되며 복구할 수 없습니다.'
-            : '삭제한 일정은 복구할 수 없습니다.'}
-          actionLabel="삭제"
+            ? t('지난 회차를 포함한 모든 회차가 삭제되며 복구할 수 없습니다.')
+            : t('삭제한 일정은 복구할 수 없습니다.')}
+          actionLabel={t('삭제')}
           onConfirm={async () => {
             await request('DELETE', url);
             onSaved();
@@ -169,16 +170,16 @@ function ScheduleForm({ schedule, date, categories, onClose, onSaved, onStale })
 
 function ScheduleView({ schedule, onClose }) {
   const rows = [
-    ['제목', schedule.title],
-    ['소유자', schedule.ownerDisplayName],
-    ['기간', formatFullPeriod(schedule)],
-    ['카테고리', schedule.categoryName],
-    ['반복', REPEAT_LABELS[schedule.repeatType]],
-    ...(schedule.repeatType === 'none' ? [] : [['반복 종료일', schedule.repeatUntil ?? '없음']]),
-    ['진행 상태', PROGRESS_LABELS[schedule.progress]],
+    [t('제목'), schedule.title],
+    [t('소유자'), schedule.ownerDisplayName],
+    [t('기간'), formatFullPeriod(schedule)],
+    [t('카테고리'), categoryLabel(schedule.categoryName)],
+    [t('반복'), REPEAT_LABELS[schedule.repeatType]],
+    ...(schedule.repeatType === 'none' ? [] : [[t('반복 종료일'), schedule.repeatUntil ?? t('없음')]]),
+    [t('진행 상태'), PROGRESS_LABELS[schedule.progress]],
   ];
   return (
-    <Dialog title="일정" className="schedule-dialog" onClose={onClose} onSubmit={noSubmit}>
+    <Dialog title={t('일정')} className="schedule-dialog" onClose={onClose} onSubmit={noSubmit}>
       <dl className="schedule-view">
         {rows.map(([name, value]) => (
           <div key={name}>

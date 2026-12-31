@@ -1,3 +1,5 @@
+import { language, t } from './i18n.js';
+
 // 날짜는 'YYYY-MM-DD' 문자열. 연도는 1000~9999만 다룬다. 계산은 UTC로만 한다(N-01).
 const DAY = 86_400_000;
 
@@ -33,7 +35,23 @@ export const daysBetween = (from, to) => (toTime(to) - toTime(from)) / DAY;
 
 const dayIndex = (date) => new Date(toTime(date)).getUTCDay();
 
-export const weekday = (date) => '일월화수목금토'[dayIndex(date)];
+export const isSunday = (date) => dayIndex(date) === 0;
+
+export const weekday = (date) => (language === 'en'
+  ? new Date(toTime(date)).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })
+  : '일월화수목금토'[dayIndex(date)]);
+
+function englishRange(view, date, base) {
+  const { from, to } = view === 'month' ? { from: date, to: date } : viewRange(view, date);
+  const otherYear = [from, to].some((d) => d.slice(0, 4) !== base.slice(0, 4));
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: view === 'month' ? undefined : 'numeric',
+    weekday: view === 'day' ? 'short' : undefined,
+    year: view === 'month' || otherYear ? 'numeric' : undefined,
+  }).formatRange(toTime(from), toTime(to));
+}
 
 /**
  * 이전·다음으로 옮긴 날짜. 월은 항상 1일이다.
@@ -65,6 +83,7 @@ export function viewRange(view, date) {
 
 /** 도구 줄의 기간. base와 다른 해가 끼면 연도를 붙인다 */
 export function formatRange(view, date, base = today()) {
+  if (language === 'en') return englishRange(view, date, base);
   const parts = (value) => value.split('-').map(Number);
   const [year, month, day] = parts(date);
   if (view === 'month') return `${year}년 ${month}월`;
@@ -87,11 +106,11 @@ export function formatPeriod(start, end, base = today()) {
   return start === end ? from : `${from}~${formatDate(end, base)}`;
 }
 
-export const formatTimes = (start, end) => (start === null ? '종일' : `${start}~${end}`);
+export const formatTimes = (start, end) => (start === null ? t('종일') : `${start}~${end}`);
 
 /** W-05 조회의 기간 */
 export function formatFullPeriod({ startDate, endDate, startTime, endTime }) {
   if (startDate === endDate) return `${startDate} ${formatTimes(startTime, endTime)}`;
-  if (startTime === null) return `${startDate}~${endDate} 종일`;
+  if (startTime === null) return `${startDate}~${endDate} ${t('종일')}`;
   return `${startDate} ${startTime}~${endDate} ${endTime}`;
 }

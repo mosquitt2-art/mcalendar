@@ -1,34 +1,35 @@
 :root {
-  color-scheme: light;
+  /* light-dark(라이트, 다크). 기기 설정을 따르고, data-theme이 있으면 그것을 따른다 */
+  color-scheme: light dark;
 
   /* 바탕과 선 */
-  --bg: #ffffff;
-  --bg-subtle: #f8f8f8;       /* 요일 줄, 표 머리글, 마우스를 올린 줄 */
-  --bg-today: #f0f8fc;        /* 오늘 칸 */
-  --line: #e5e5e5;            /* 칸과 영역을 나누는 선 */
-  --line-input: #8c8c8c;      /* 입력란과 보조 버튼의 테두리 */
+  --bg: light-dark(#ffffff, #1c1c1f);
+  --bg-subtle: light-dark(#f8f8f8, #27272b);  /* 요일 줄, 표 머리글, 마우스를 올린 줄 */
+  --bg-today: light-dark(#f0f8fc, #1d2d36);  /* 오늘 칸 */
+  --line: light-dark(#e5e5e5, #3a3a40);  /* 칸과 영역을 나누는 선 */
+  --line-input: light-dark(#8c8c8c, #85858d);  /* 입력란과 보조 버튼의 테두리 */
 
   /* 글자 */
-  --text: #222222;
-  --text-muted: #6b6b6b;      /* 도움말, 앞뒤 달 날짜, 끝난 상태 */
+  --text: light-dark(#222222, #ececf0);
+  --text-muted: light-dark(#6b6b6b, #a6a6ae);  /* 도움말, 앞뒤 달 날짜, 끝난 상태 */
 
   /* 강조 */
-  --primary: #6955ea;         /* 강조 버튼, 선택, 링크, 초점 */
-  --primary-hover: #5843d0;
-  --primary-soft: #f1eefe;    /* 선택된 메뉴의 바탕 */
+  --primary: light-dark(#6955ea, #a99bf8);  /* 강조 버튼, 선택, 링크, 초점 */
+  --primary-hover: light-dark(#5843d0, #c0b5fb);
+  --primary-soft: light-dark(#f1eefe, #322c52);  /* 선택된 메뉴의 바탕 */
 
   /* 일정 */
-  --own-bg: #e4defd;          /* 자신의 일정 */
-  --own-text: #3b2a8c;
-  --own-mark: #6955ea;
-  --shared-bg: #fde3d3;       /* 공유받은 일정 */
-  --shared-text: #7a3412;
-  --shared-mark: #bd5219;
+  --own-bg: light-dark(#e4defd, #3d3470);  /* 자신의 일정 */
+  --own-text: light-dark(#3b2a8c, #ded7ff);
+  --own-mark: light-dark(#6955ea, #a99bf8);
+  --shared-bg: light-dark(#fde3d3, #5a3320);  /* 공유받은 일정 */
+  --shared-text: light-dark(#7a3412, #ffd9c2);
+  --shared-mark: light-dark(#bd5219, #f0935c);
 
   /* 뜻이 있는 색 */
-  --danger: #c9252d;          /* 오류, 삭제, 기한 경과 */
-  --sunday: #c9252d;
-  --success: #1f7a45;         /* 가입 완료 문구 */
+  --danger: light-dark(#c9252d, #ff8080);  /* 오류, 삭제, 기한 경과 */
+  --sunday: light-dark(#c9252d, #ff8080);
+  --success: light-dark(#1f7a45, #5fc48c);  /* 가입 완료 문구 */
 
   /* 글꼴 */
   --font: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -37,6 +38,9 @@
   --radius: 4px;
   --radius-dialog: 8px;
 }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 *,
 *::before,
@@ -405,6 +409,25 @@ button:disabled {
 
 header > .save-error {
   padding: 0 24px;
+}
+
+/* 언어와 화면 색 전환 */
+.preferences {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  padding: 0 0 24px;
+}
+
+.preferences > div {
+  display: flex;
+  gap: 16px;
+}
+
+.preferences [aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 700;
 }
 
 /* 로그인, 회원가입 */
@@ -841,8 +864,8 @@ header > .save-error {
 
 .cal-views button {
   position: relative;
-  width: 40px;
-  padding: 0;
+  min-width: 40px;
+  padding: 0 8px;
   border-radius: 0;
 }
 

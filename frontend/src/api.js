@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { log } from './log.js';
 
 // Node에는 env가 없다
@@ -31,7 +32,9 @@ async function send(method, path, body) {
   }
   const status = response && !response.ok ? response.status : 0;
   log('API 실패', method, path.split('?')[0], status);
-  throw Object.assign(new Error(data?.message ?? ''), { status, fields: data?.fields });
+  // 서버는 한국어로만 답한다
+  const fields = data?.fields && Object.fromEntries(Object.entries(data.fields).map(([name, text]) => [name, t(text)]));
+  throw Object.assign(new Error(t(data?.message ?? '')), { status, fields });
 }
 
 export function refresh() {

@@ -3,9 +3,10 @@ import { request } from '../api.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Field from '../components/Field.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
-import { SAVE_FAILED } from '../labels.js';
+import { SAVE_FAILED, categoryLabel } from '../labels.js';
 import { useLoad } from '../useLoad.js';
 import { useSave } from '../useSave.js';
+import { t } from '../i18n.js';
 
 // 줄마다 새로 만들어야 이전 줄의 오류가 남지 않는다
 function RenameForm({ category, onStart, onSaved, onCancel, onStale }) {
@@ -23,9 +24,9 @@ function RenameForm({ category, onStart, onSaved, onCancel, onStale }) {
     <>
       {error && !error.fields && <p className="save-error" role="alert">{SAVE_FAILED}</p>}
       <form className="category-form" noValidate ref={formRef} onSubmit={submit}>
-        <Field label="카테고리 이름" labelHidden name="name" defaultValue={category.name} autoFocus error={error?.fields?.name} />
-        <button type="submit" disabled={saving}>저장</button>
-        <button type="button" disabled={saving} onClick={onCancel}>취소</button>
+        <Field label={t('카테고리 이름')} labelHidden name="name" defaultValue={category.name} autoFocus error={error?.fields?.name} />
+        <button type="submit" disabled={saving}>{t('저장')}</button>
+        <button type="button" disabled={saving} onClick={onCancel}>{t('취소')}</button>
       </form>
     </>
   );
@@ -62,12 +63,12 @@ export default function CategoriesPage() {
 
   return (
     <div className="category">
-      <h1>카테고리</h1>
+      <h1>{t('카테고리')}</h1>
       {notice && <p className="notice" role="status">{notice}</p>}
       {add.error && !add.error.fields && <p className="save-error" role="alert">{SAVE_FAILED}</p>}
       <form className="category-form" noValidate ref={add.formRef} onSubmit={submitAdd}>
-        <Field label="새 카테고리 이름" labelHidden name="name" placeholder="새 카테고리 이름" error={add.error?.fields?.name} />
-        <button type="submit" className="primary" disabled={add.saving}>추가</button>
+        <Field label={t('새 카테고리 이름')} labelHidden name="name" placeholder={t('새 카테고리 이름')} error={add.error?.fields?.name} />
+        <button type="submit" className="primary" disabled={add.saving}>{t('추가')}</button>
       </form>
       {!data ? <LoadStatus error={error} onRetry={reload} /> : (
         <ul className="category-list">
@@ -83,23 +84,23 @@ export default function CategoriesPage() {
                 />
               ) : (
                 <div className="category-row">
-                  <span className="category-name">{category.name}</span>
+                  <span className="category-name">{categoryLabel(category.name)}</span>
                   {!category.isDefault && (
                     <>
                       <button
                         type="button"
-                        aria-label={`${category.name} 이름 변경`}
+                        aria-label={t('{name} 이름 변경', { name: category.name })}
                         autoFocus={returnTo === category.id}
                         onClick={() => { setNotice(''); setEditing(category.id); }}
                       >
-                        이름 변경
+                        {t('이름 변경')}
                       </button>
                       <button
                         type="button"
-                        aria-label={`${category.name} 삭제`}
+                        aria-label={t('{name} 삭제', { name: category.name })}
                         onClick={() => { setNotice(''); setDeleting(category); }}
                       >
-                        삭제
+                        {t('삭제')}
                       </button>
                     </>
                   )}
@@ -111,9 +112,9 @@ export default function CategoriesPage() {
       )}
       {deleting && (
         <ConfirmDialog
-          title={`'${deleting.name}' 카테고리를 삭제할까요?`}
-          message="이 카테고리의 일정은 '기본'으로 옮겨지고 공유에서 빠집니다."
-          actionLabel="삭제"
+          title={t("'{name}' 카테고리를 삭제할까요?", { name: deleting.name })}
+          message={t("이 카테고리의 일정은 '기본'으로 옮겨지고 공유에서 빠집니다.")}
+          actionLabel={t('삭제')}
           onConfirm={async () => {
             await request('DELETE', `/api/categories/${deleting.id}`);
             setDeleting(null);

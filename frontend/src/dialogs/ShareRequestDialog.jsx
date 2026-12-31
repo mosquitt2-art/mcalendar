@@ -3,6 +3,7 @@ import { request } from '../api.js';
 import Dialog from '../components/Dialog.jsx';
 import Field from '../components/Field.jsx';
 import { useSave } from '../useSave.js';
+import { t } from '../i18n.js';
 
 export default function ShareRequestDialog({ onClose, onSaved }) {
   const [loginId, setLoginId] = useState('');
@@ -14,7 +15,7 @@ export default function ShareRequestDialog({ onClose, onSaved }) {
     event?.preventDefault();
     save(async () => {
       if (length > 200) {
-        throw { status: 400, fields: { message: '메시지는 200자까지 입력할 수 있습니다.' } };
+        throw { status: 400, fields: { message: t('메시지는 200자까지 입력할 수 있습니다.') } };
       }
       await request('POST', '/api/shares', { loginId, message });
       onSaved();
@@ -23,27 +24,27 @@ export default function ShareRequestDialog({ onClose, onSaved }) {
 
   return (
     <Dialog
-      title="공유 요청"
+      title={t('공유 요청')}
       className="share-request"
       onClose={onClose}
       onSubmit={submit}
       saving={saving}
       error={error}
       formRef={formRef}
-      actions={<button type="submit" className="primary" disabled={saving}>요청</button>}
+      actions={<button type="submit" className="primary" disabled={saving}>{t('요청')}</button>}
     >
       <Field
-        label="상대의 로그인 식별자"
+        label={t('상대의 로그인 식별자')}
         name="loginId"
         autoCapitalize="none"
         spellCheck={false}
         value={loginId}
         onChange={(e) => setLoginId(e.target.value)}
         error={error?.fields?.loginId}
-        help="대소문자까지 정확히 입력하세요."
+        help={t('대소문자까지 정확히 입력하세요.')}
       />
       <Field
-        label="메시지"
+        label={t('메시지')}
         as="textarea"
         name="message"
         rows={3}
